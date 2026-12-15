@@ -26,6 +26,7 @@ class RootTests : public TestList
 public:
     RootTests()
     {
+        addTest("LiveEditor Export", []() { return new LiveEditorExportTests(); });
 #if defined(AX_ENABLE_EXT_EFFEKSEER)
 #    pragma message("The optional extension Effekseer is enabled.")
         addTest("Particles(Effekseer)", []() { return new EffekseerTests(); });
@@ -72,6 +73,12 @@ public:
         addTest("Clipping", []() { return new ClippingNodeTests(); });
 #if AX_ENABLE_EXT_IMGUI
         addTest("DrawNode", []() { return new DrawNodeTests(); });
+#endif
+#if AX_ENABLE_EXT_DRAWNODEEX
+        addTest("DrawNodeEx", []() { return new DrawNodeExTests(); });
+#    if AX_ENABLE_EXT_IMGUI
+        addTest("DrawNode4", []() { return new DrawNodeTests4(); });
+#    endif
 #endif
         addTest("Label", []() { return new NewLabelTests(); });
         addTest("Layer", []() { return new LayerTests(); });

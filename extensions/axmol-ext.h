@@ -45,3 +45,5 @@
 #include "Particle3D/src/Particle3D/PU/PUParticleSystem3D.h"
 
 #include "svg/src/SVG.h"
+
+#include "DrawNodeEx/src/DrawNodeEx/DrawNodeEx.h"

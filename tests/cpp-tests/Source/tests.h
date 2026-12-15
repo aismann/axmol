@@ -55,6 +55,12 @@
 #if AX_ENABLE_EXT_IMGUI
 #    include "DrawNodeTest/DrawNodeTest.h"
 #endif
+#if AX_ENABLE_EXT_DRAWNODEEX
+#    include "DrawNodeExTest/DrawNodeExTest.h"
+#    if AX_ENABLE_EXT_IMGUI
+#        include "DrawNode4Test/DrawNode4Test.h"
+#    endif
+#endif
 #include "EffectsAdvancedTest/EffectsAdvancedTest.h"
 #include "EffectsTest/EffectsTest.h"
 #include "EnvironmentTest/EnvironmentTest.h"
@@ -69,6 +75,7 @@
 #include "LabelTest/LabelTest.h"
 #include "LayerTest/LayerTest.h"
 #include "LightTest/LightTest.h"
+#include "LiveEditorExport/MainScene.h"
 #include "MaterialSystemTest/MaterialSystemTest.h"
 #include "MenuTest/MenuTest.h"
 #include "MeshRendererTest/MeshRendererTest.h"

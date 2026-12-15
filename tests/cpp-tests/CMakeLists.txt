@@ -235,6 +235,7 @@ list(APPEND GAME_HEADER
   Source/SpriteTest/SpriteTest.h
   Source/FontTest/FontTest.h
   Source/LightTest/LightTest.h
+  Source/LiveEditorExport/MainScene.h
   Source/VisibleRect.h
   Source/NetworkTest/NetworkTest.h
   Source/NetworkTest/DownloaderTest/DownloaderTest.h
@@ -293,6 +294,7 @@ list(APPEND GAME_SOURCE
   Source/LabelTest/LabelTest.cpp
   Source/LayerTest/LayerTest.cpp
   Source/LightTest/LightTest.cpp
+  Source/LiveEditorExport/MainScene.cpp
   Source/MaterialSystemTest/MaterialSystemTest.cpp
   Source/MenuTest/MenuTest.cpp
   Source/MotionStreakTest/MotionStreakTest.cpp
@@ -405,12 +407,22 @@ list(APPEND GAME_SOURCE
   Source/Box2DTest/Box2dTest.cpp
 )
 
+if(AX_ENABLE_EXT_DRAWNODEEX)
+  list(APPEND GAME_HEADER Source/DrawNodeExTest/DrawNodeExTest.h)
+  list(APPEND GAME_SOURCE Source/DrawNodeExTest/DrawNodeExTest.cpp)
+endif()
+
 if(AX_ENABLE_EXT_IMGUI)
   list(APPEND GAME_HEADER Source/ImGuiTest/ImGuiTest.h)
   list(APPEND GAME_SOURCE Source/ImGuiTest/ImGuiTest.cpp)
 
   list(APPEND GAME_HEADER Source/DrawNodeTest/DrawNodeTest.h)
   list(APPEND GAME_SOURCE Source/DrawNodeTest/DrawNodeTest.cpp)
+
+  if(AX_ENABLE_EXT_DRAWNODEEX)
+    list(APPEND GAME_HEADER Source/DrawNode4Test/DrawNode4Test.h)
+    list(APPEND GAME_SOURCE Source/DrawNode4Test/DrawNode4Test.cpp)
+  endif()
 
   # Box2DTestBed is only works on GLFW platforms, because it requires glfw
   if((WINDOWS OR MACOSX OR LINUX OR WASM) AND(NOT WINRT))
@@ -455,6 +467,22 @@ set(all_code_files
   ${GAME_SOURCE}
 )
 
+if(WINDOWS)
+  # MSVC/VS-generator only: this target mixes C++ sources with the plain C sources of
+  # Source/Box2DTestBed/samples/*.c. On toolchains where CMAKE_CXX23_STANDARD_COMPILE_OPTION
+  # is overridden to a raw "/std:c++23" (see AXConfigDefine.cmake), that flag is emitted into
+  # the project's shared <AdditionalOptions> rather than a per-language <LanguageStandard>
+  # entry, so it leaks onto the .c files too. Combined with the C target's own
+  # <LanguageStandard_C>, MSVC rejects the pair with D8016 ('/std:c11' and '/std:c++23' are
+  # incompatible). Since this target has no other C sources, just stop requesting an explicit
+  # C standard for it: MSVC falls back to its own default C mode, which is harmless for the
+  # Box2D sample files and avoids the conflicting flag pair. The default must not be present
+  # on the target when it is created (newer CMake rejects C_STANDARD "" set afterwards via
+  # set_target_properties), so unset CMAKE_C_STANDARD only across the add_executable() call.
+  set(_ax_cpp_tests_saved_c_standard "${CMAKE_C_STANDARD}")
+  unset(CMAKE_C_STANDARD)
+endif()
+
 if(NOT ANDROID)
   add_executable(${APP_NAME} ${all_code_files})
 else()
@@ -464,6 +492,11 @@ else()
   target_link_libraries(${APP_NAME} -Wl,--whole-archive cpp_android_spec -Wl,--no-whole-archive)
 
   config_android_shared_libs("dev.axmol.lib" "${CMAKE_CURRENT_SOURCE_DIR}/proj.android/app/src")
+endif()
+
+if(WINDOWS)
+  set(CMAKE_C_STANDARD "${_ax_cpp_tests_saved_c_standard}")
+  unset(_ax_cpp_tests_saved_c_standard)
 endif()
 
 target_link_libraries(${APP_NAME} ${_AX_CORE_LIB})

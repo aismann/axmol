@@ -120,6 +120,7 @@ private:
 
     ax::Size _windowSizeBeforeEnterFullscreen;
     bool _enableInspector = false;
+    bool _enableLiveEditor = false;
 };
 
 /**

@@ -16,6 +16,10 @@
 #    include "Inspector/Inspector.h"
 #endif
 
+#if AX_ENABLE_EXT_LIVEEDITOR
+#    include "LiveEditor/LiveEditor.h"
+#endif
+
 using namespace ax;
 USING_NS_AX_EXT;
 
@@ -416,7 +420,8 @@ bool TestCase::init()
         const char* const autotest_capture = std::getenv("AXMOL_AUTOTEST_CAPTURE_DIR");
         // Disable the inspector if we are capturing the scene because its
         // rendering changes from one run to the next.
-        _enableInspector = !autotest_capture || !autotest_capture[0];
+        _enableInspector  = !autotest_capture || !autotest_capture[0];
+        _enableLiveEditor = !autotest_capture || !autotest_capture[0];
 
         // add title and subtitle
         TTFConfig ttfConfig("fonts/arial.ttf", 26);
@@ -513,6 +518,11 @@ void TestCase::onEnter()
     if (_enableInspector)
         extension::Inspector::getInstance()->openForScene(this);
 #endif
+
+#if AX_ENABLE_EXT_LIVEEDITOR
+    if (_enableLiveEditor)
+        extension::LiveEditor::getInstance()->startPoint(this);
+#endif
 }
 
 void TestCase::onExit()
@@ -520,6 +530,11 @@ void TestCase::onExit()
 #if AX_ENABLE_EXT_IMGUI
     if (_enableInspector)
         extension::Inspector::getInstance()->close();
+#endif
+
+#if AX_ENABLE_EXT_LIVEEDITOR
+    if (_enableLiveEditor)
+        extension::LiveEditor::getInstance()->close();
 #endif
     Scene::onExit();
 }

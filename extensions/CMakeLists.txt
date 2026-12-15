@@ -95,10 +95,19 @@ if(AX_ENABLE_EXT_IMGUI)
     add_subdirectory(SDFGen)
     target_include_directories(SDFGen PUBLIC ${CMAKE_CURRENT_LIST_DIR}/ImGui/src/ImGui)
   endif()
+
+  if(AX_ENABLE_EXT_LIVEEDITOR)
+    add_subdirectory(LiveEditor)
+    target_include_directories(LiveEditor PUBLIC ${CMAKE_CURRENT_LIST_DIR}/ImGui/src/ImGui)
+  endif()
 endif()
 
 if(AX_ENABLE_EXT_SCENEEXT)
     add_subdirectory(sceneext)
+endif()
+
+if(AX_ENABLE_EXT_DRAWNODEEX)
+    add_subdirectory(DrawNodeEx)
 endif()
 
 if(AX_ENABLE_EXT_SCENEIO AND AX_ENABLE_EXT_SCENEEXT)

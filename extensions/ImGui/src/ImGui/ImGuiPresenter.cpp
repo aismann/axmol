@@ -238,8 +238,10 @@ void ImGuiPresenter::init()
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;  // Enable Docking
 
 #if AX_IMGUI_USE_GLFW
-    if (rhi::GraphicsCore::isOpenGL())
-        io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;  // Enable Multi-Viewport / Platform Windows
+    // Multi-viewport (dragging ImGui windows outside the app window) was previously gated to the
+    // OpenGL backend only, but the renderer-side hookup (ImGui_ImplAxmol_RenderWindow) goes
+    // through axmol's own RHI abstraction, not raw GL calls, so it isn't actually GL-specific.
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;  // Enable Multi-Viewport / Platform Windows
 #endif
     // io.ConfigViewportsNoAutoMerge = true;
     // io.ConfigViewportsNoTaskBarIcon = true;
